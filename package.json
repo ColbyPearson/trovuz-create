@@ -1,0 +1,35 @@
+{
+  "name": "trovuz-create",
+  "version": "1.0.0",
+  "description": "TROVUZ Create: build TROVUZ games on Windows.",
+  "productName": "TROVUZ Create",
+  "author": "TROVUZ",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.trovuz.create",
+    "productName": "TROVUZ Create",
+    "icon": "build/icon.png",
+    "files": ["main.js", "build/icon.png"],
+    "protocols": [{ "name": "TROVUZ Create", "schemes": ["trovuz-create"] }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "TROVUZ-Create-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "TROVUZ Create",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
