@@ -10,6 +10,8 @@ signed in to the same account as the website.
   and can tick a box to always use the browser.
 - The app loads `/api/launch-ticket/redeem?ticket=…&next=/create.html`. The server only redeems
   tickets for requests whose User-Agent contains `TROVUZCreate/`, which this app adds.
+- The app only shows the Studio and the log-in / sign-up pages; after signing in it goes to the
+  Studio. Every other page (home, games, market, other sites) opens in the normal browser.
 - Links to other sites open in the normal browser. Play buttons still go to the TROVUZ games app.
 
 ## Build the installer

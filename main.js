@@ -72,7 +72,33 @@ function isSite(url) {
   try { return new URL(url).origin === SITE; } catch (_) { return false; }
 }
 
-// Links that leave trovuz.com open in the normal browser. trovuz:// (the games app) is passed to Windows.
+// The app only shows the Studio and the pages needed to sign in. Everything else on
+// trovuz.com (home, games, market, ...) opens in the normal browser instead.
+const LOGIN_PATHS = new Set(["/", "/index", "/index.html", "/signup", "/signup.html"]);
+const APP_PATHS = new Set([STUDIO_PATH, "/create", "/api/launch-ticket/redeem", ...LOGIN_PATHS]);
+
+function sitePath(url) {
+  try { return new URL(url).pathname.toLowerCase(); } catch (_) { return ""; }
+}
+
+function belongsInApp(url) {
+  return isSite(url) && APP_PATHS.has(sitePath(url));
+}
+
+// Decide what happens when the app is about to go to `url`. Returns true when the app
+// should stay where it is (the address was sent elsewhere instead).
+function redirectAway(url) {
+  if (belongsInApp(url)) return false;
+  if (isSite(url) && win && LOGIN_PATHS.has(sitePath(win.webContents.getURL()))) {
+    // Signing in finishes by going to the home page: open the Studio instead.
+    setImmediate(() => win.loadURL(SITE + STUDIO_PATH));
+  } else {
+    openOutside(url);
+  }
+  return true;
+}
+
+// Links that leave the Studio open in the normal browser. trovuz:// (the games app) is passed to Windows.
 function openOutside(url) {
   try {
     const protocol = new URL(url).protocol;
@@ -97,14 +123,16 @@ function createWindow() {
   win.on("page-title-updated", (event) => event.preventDefault());
 
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (isSite(url)) win.loadURL(url);
+    if (belongsInApp(url)) win.loadURL(url);
     else openOutside(url);
     return { action: "deny" };
   });
   win.webContents.on("will-navigate", (event, url) => {
-    if (isSite(url)) return;
-    event.preventDefault();
-    openOutside(url);
+    if (redirectAway(url)) event.preventDefault();
+  });
+  // Server redirects too (for example a page that sends signed-out people somewhere else).
+  win.webContents.on("will-redirect", (event, url) => {
+    if (redirectAway(url)) event.preventDefault();
   });
 
   win.loadURL(startAddress(pendingUrl));
